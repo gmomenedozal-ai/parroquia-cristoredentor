@@ -252,6 +252,19 @@ footer{text-align:center;padding:1.5rem;color:var(--txt3);font-size:11px;border-
 .cat-grand-total span { text-align: right; font-variant-numeric: tabular-nums; font-family:'IBM Plex Mono',monospace; padding: 0 6px; }
 .cat-grand-total span:first-child { text-align: left; }
 
+/* Por categoría: página ancha, columnas alineadas y nombre fijo al deslizar */
+.main:has(#sec-categorias.act){max-width:1720px;padding-left:1rem;padding-right:1rem}
+#cat-expandable{overflow-x:auto}
+#cat-expandable .cat-col-header,#cat-expandable .cat-header,#cat-expandable .cat-sub-row,#cat-expandable .cat-grand-total{padding-left:0;padding-right:.75rem}
+#cat-expandable .cat-sub-row{background:var(--blanco)}
+#cat-expandable .cat-sub-row:hover{background:var(--gris)}
+#cat-expandable .cat-col-header>:first-child,#cat-expandable .cat-header>:first-child,#cat-expandable .cat-sub-row>:first-child,#cat-expandable .cat-grand-total>:first-child{position:sticky;left:0;z-index:1;background:inherit;align-self:stretch;padding-left:1rem;padding-right:8px;min-width:0}
+#cat-expandable .cat-sub-row>:first-child{padding-left:2.25rem}
+#cat-expandable .cat-mes-val,#cat-expandable .cat-sub-val,#cat-expandable .cat-col-header span,#cat-expandable .cat-grand-total span{padding-right:4px;padding-left:4px;white-space:nowrap}
+#cat-expandable .cat-total-val,#cat-expandable .cat-sub-total{white-space:nowrap}
+#cat-expandable .cat-grand-total>:first-child{padding-left:1rem}
+#cat-expandable .cat-grand-total span{font-size:11.5px}
+
 /* PDF UPLOAD ZONE */
 .pdf-upload-zone {
   border: 2px dashed var(--verde-b);
@@ -2239,7 +2252,9 @@ function renderCategorias() {
     mapa[g.cuenta][sub][g.mes] = (mapa[g.cuenta][sub][g.mes]||0) + g.valor;
   });
 
-  const gridCols = `2fr repeat(${mesesCols.length},1fr) 90px 70px`;
+  // Anchos mínimos iguales en todas las filas para que los meses queden alineados
+  const gridCols = `minmax(196px,2fr) repeat(${mesesCols.length},minmax(81px,1fr)) minmax(92px,1fr) 52px`;
+  const anchoMin = 196 + 81*mesesCols.length + 92 + 52 + 12;
 
   // Totales generales
   const grandTotalesMes = mesesCols.map(m =>
@@ -2325,7 +2340,7 @@ function renderCategorias() {
     <span>${fmt(grandTotal)}</span><span>100%</span>
   </div>`;
 
-  $('cat-expandable').innerHTML = colHead + (algunResultado ? html : `<div style="padding:2rem;text-align:center;color:var(--txt3);font-size:13px">Sin resultados para "${q}"</div>`) + (algunResultado ? gtRow : '');
+  $('cat-expandable').innerHTML = `<div style="min-width:${anchoMin}px">` + colHead + (algunResultado ? html : `<div style="padding:2rem;text-align:center;color:var(--txt3);font-size:13px">Sin resultados para "${q}"</div>`) + (algunResultado ? gtRow : '') + '</div>';
 }
 
 function toggleCat(id) {
